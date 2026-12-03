@@ -1,0 +1,50 @@
+{
+  "id": "keyboard-cleaner",
+  "name": "Keyboard Cleaner",
+  "version": "1.0.0",
+  "summary": "Lock the keyboard and trackpad while you wipe them",
+  "description": "Lock the keyboard, and the trackpad and mouse if you like, and wipe them clean without typing or clicking a thing.\n\nPress the keyboard on the shelf to lock. To unlock, hold any mouse or trackpad button for 3 seconds: a ring fills while you hold, and letting go early keeps it locked. A running icon in the notch shows how long the lock has been on.\n\nPills on the shelf set the hold length, whether the trackpad and mouse are locked too, and a timer that unlocks by itself.\n\nNeeds Accessibility permission for Droppy. Nothing is recorded and nothing leaves your Mac.",
+  "category": "System",
+  "kit": {
+    "abi": 1,
+    "minAPI": "1.23.0"
+  },
+  "minAppVersion": "15.3.0",
+  "capabilities": [
+    "accessibility",
+    "shelf-write",
+    "sound-playback"
+  ],
+  "surfaces": [
+    "shelf-widget",
+    "live-activity",
+    "settings-pane"
+  ],
+  "icon": "KeyboardCleaner.icon",
+  "creator": {
+    "name": "Nicholas Oakley",
+    "kind": "community",
+    "url": "https://github.com/Bible-Camp-Victim/keyboard-cleaner-droplet",
+    "avatar": "Creator.png",
+    "gitlab": "your-gitlab-username"
+  },
+  "source": {
+    "repository": "https://gitlab.com/droppyformac1/droplets/-/tree/main/droplets/keyboard-cleaner",
+    "license": "MIT"
+  },
+  "screenshots": [],
+  "keywords": [
+    "keyboard",
+    "clean",
+    "lock",
+    "wipe",
+    "trackpad",
+    "mouse",
+    "screen"
+  ],
+  "capabilityReasons": {
+    "accessibility": "Holds back key presses and clicks while the lock is on, and sees the held button that unlocks.",
+    "shelf-write": "Keeps the shelf open while locked, so the hold to unlock stays in view.",
+    "sound-playback": "Plays Droppy's tick when the lock goes on and its cue when it lets go."
+  }
+}
