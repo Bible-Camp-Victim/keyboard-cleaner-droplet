@@ -103,6 +103,7 @@ final class InputLock: @unchecked Sendable {
     private func run() {
         let info = Unmanaged.passRetained(self)
         defer { info.release() }
+        // droppykit-lint: allow event-tap: the lock must hold back every key and click; no DroppyKit API blocks input. Own thread, only while the user has the lock on, torn down in deactivate(). Agreed with the Droppy developer in the Discord #droplets thread https://discord.com/channels/1475948418986672158/1557733873109176330/threads/1577950111168991392
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
