@@ -26,3 +26,7 @@ The lock also lets go when the Mac sleeps or its screen locks.
 - Needs Accessibility permission for Droppy. Nothing is recorded and nothing leaves your Mac.
 - The power button and Touch ID cannot be locked by any app.
 - While a password field has the keyboard (macOS secure input), macOS itself keeps key presses away from every app, this one included.
+
+## See also
+
+- [KeyWipe](https://gitlab.com/droppyformac1/droplets/-/tree/main/droplets/keywipe) by Dinanath Dash, also in the Droppy Store: it locks the keyboard and trackpad gestures and blacks out your displays, so you can clean the screen too.
