@@ -108,7 +108,7 @@ final class InputLock: @unchecked Sendable {
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
-            eventsOfInterest: ~CGEventMask(0),
+            eventsOfInterest: Self.eventsOfInterest(blocksPointer: options.blocksPointer),
             callback: { _, type, event, info in
                 guard let info else { return Unmanaged.passUnretained(event) }
                 let lock = Unmanaged<InputLock>.fromOpaque(info).takeUnretainedValue()
@@ -157,7 +157,49 @@ final class InputLock: @unchecked Sendable {
         return timer
     }
 
-    private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
+    /// Only what the lock acts on. Pointer movement, scrolling and gestures
+    /// are asked for when they are held back, and otherwise never come by.
+    static func eventsOfInterest(blocksPointer: Bool) -> CGEventMask {
+        var types: [CGEventType] = [
+            .keyDown, .keyUp, .flagsChanged,
+            // The hold to unlock, whether or not the pointer is locked.
+            .leftMouseDown, .leftMouseUp, .leftMouseDragged,
+            .rightMouseDown, .rightMouseUp, .rightMouseDragged,
+            .otherMouseDown, .otherMouseUp, .otherMouseDragged
+        ]
+        if blocksPointer {
+            types += [.mouseMoved, .scrollWheel, .tabletPointer, .tabletProximity]
+        }
+        var mask = types.reduce(CGEventMask(0)) { $0 | (1 << CGEventMask($1.rawValue)) }
+        mask |= 1 << CGEventMask(systemDefined)
+        if blocksPointer {
+            // CGEventType has no names for these: rotate, begin and end
+            // gesture, gesture, magnify, swipe, smart magnify, Quick Look,
+            // pressure and direct touch, numbered as in NSEvent.EventType.
+            for type in [18, 19, 20, 29, 30, 31, 32, 33, 34, 37] as [CGEventMask] { mask |= 1 << type }
+        }
+        return mask
+    }
+
+    /// `NSEvent.EventType.systemDefined`, which CGEventType does not name.
+    private static let systemDefined: UInt32 = 14
+    /// The field `NSEvent.subtype` reads. Taken from the event itself, as
+    /// NSEvent is not made for use off the main thread.
+    private static let subtypeField = CGEventField(rawValue: 99)
+
+    /// Media, volume and brightness keys (subtype 8) are held back like any
+    /// key, and the extra mouse button events (subtype 7) go with the
+    /// pointer. Every other system-defined event is somebody else's.
+    private func holdsBackSystemDefined(_ event: CGEvent) -> Bool {
+        guard let field = Self.subtypeField else { return false }
+        switch event.getIntegerValueField(field) {
+        case 8: return true
+        case 7: return options.blocksPointer
+        default: return false
+        }
+    }
+
+    func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap, !isFinished { CGEvent.tapEnable(tap: tap, enable: true) }
@@ -206,8 +248,7 @@ final class InputLock: @unchecked Sendable {
                 if abs(location.x - origin.x) > 16 || abs(location.y - origin.y) > 16 { cancelHold() }
             }
         default:
-            // Media and brightness keys arrive as system-defined events.
-            if type.rawValue == 14 { return nil }
+            if type.rawValue == Self.systemDefined { return holdsBackSystemDefined(event) ? nil : pass }
         }
         return options.blocksPointer ? nil : pass
     }

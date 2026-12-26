@@ -9,11 +9,10 @@
     "abi": 1,
     "minAPI": "1.23.0"
   },
-  "minAppVersion": "15.3.0",
+  "minAppVersion": "17.0.0",
   "capabilities": [
     "accessibility",
-    "shelf-write",
-    "sound-playback"
+    "shelf-write"
   ],
   "surfaces": [
     "shelf-widget",
@@ -44,7 +43,6 @@
   ],
   "capabilityReasons": {
     "accessibility": "Holds back key presses and clicks while the lock is on, and sees the held button that unlocks.",
-    "shelf-write": "Keeps the shelf open while locked, so the hold to unlock stays in view.",
-    "sound-playback": "Plays Droppy's tick when the lock goes on and its cue when it lets go."
+    "shelf-write": "Keeps the shelf open while locked, so the hold to unlock stays in view."
   }
 }
